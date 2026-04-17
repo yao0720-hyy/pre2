@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SLG+X 新手体验五维评价体系</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap');
+
+  :root {
+    --bg-deep: #060a14;
+    --bg-primary: #0b1120;
+    --bg-card: #111c36;
+    --bg-card-alt: #162040;
+    --accent-gold: #f59e0b;
+    --accent-blue: #3b82f6;
+    --accent-purple: #8b5cf6;
+    --accent-green: #10b981;
+    --accent-pink: #ec4899;
+    --text-main: #e8ecf4;
+    --text-sub: #8b9bc0;
+    --text-dim: #5a6a8a;
+    --border: rgba(59,130,246,0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Noto Sans SC', system-ui, sans-serif;
+    background: var(--bg-deep);
+    color: var(--text-main);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== Canvas粒子 ===== */
+  #bg-canvas {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  }
+
+  /* ===== 全局容器 ===== */
+  .page { position: relative; z-index: 1; }
+
+  /* ===== HERO ===== */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    position: relative;
+    padding: 60px 24px;
+  }
+  .hero::after {
+    content: '';
+    position: absolute; bottom: 0; left: 0; right: 0; height: 200px;
+    background: linear-gradient(to bottom, transparent, var(--bg-deep));
+    pointer-events: none;
+  }
+  .hero-glow {
+    position: absolute; top: -200px; left: 50%; transform: translateX(-50%);
+    width: 800px; height: 500px;
+    background: radial-gradient(ellipse, rgba(59,130,246,0.10) 0%, rgba(139,92,246,0.05) 50%, transparent 70%);
+    pointer-events: none;
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 18px; border-radius: 40px;
+    background: rgba(59,130,246,0.08); border: 1px solid rgba(59,130,246,0.2);
+    font-size: 11px; color: var(--accent-blue); letter-spacing: 3px;
+    text-transform: uppercase; margin-bottom: 28px;
+    animation: fadeIn .8s ease;
+  }
+  .badge .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent-blue);
+    animation: blink 2s infinite;
+  }
+  .hero h1 {
+    font-size: clamp(32px, 5vw, 58px); font-weight: 900; line-height: 1.25;
+    background: linear-gradient(135deg, #e8ecf4 20%, #3b82f6 60%, #8b5cf6 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 18px;
+    animation: fadeUp 1s ease;
+  }
+  .hero .sub {
+    font-size: 17px; color: var(--text-sub); max-width: 620px; line-height: 1.8;
+    animation: fadeUp 1s ease .15s both;
+  }
+  .hero .meta {
+    display: flex; gap: 36px; margin-top: 36px;
+    animation: fadeUp 1s ease .3s both;
+  }
+  .meta-item { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .meta-label { font-size: 10px; color: var(--text-dim); letter-spacing: 2px; text-transform: uppercase; }
+  .meta-val { font-size: 13px; color: var(--text-sub); }
+  .scroll-hint {
+    position: absolute; bottom: 44px; z-index: 2;
+    animation: bounce 2.4s infinite;
+    cursor: pointer;
+  }
+  .scroll-hint svg { width: 22px; height: 22px; stroke: var(--text-dim); fill: none; stroke-width: 2; }
+
+  /* ===== 主内容 ===== */
+  .main { max-width: 1200px; margin: 0 auto; padding: 0 28px 100px; }
+
+  .sec-head {
+    text-align: center; margin-bottom: 52px;
+  }
+  .sec-tag {
+    font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--accent-blue); margin-bottom: 10px;
+  }
+  .sec-title {
+    font-size: clamp(26px, 3.5vw, 38px); font-weight: 700;
+    color: var(--text-main);
+  }
+
+  /* ===== 五维卡片 ===== */
+  .dims {
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    gap: 16px; margin-bottom: 56px;
+  }
+  .dim-btn {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 28px 14px; text-align: center;
+    cursor: pointer; transition: all .35s ease; position: relative; overflow: hidden;
+    user-select: none;
+  }
+  .dim-btn::before {
+    content: ''; position: absolute; inset: -1px; border-radius: 14px;
+    background: var(--dim-color); opacity: 0; transition: opacity .3s; z-index: 0;
+  }
+  .dim-btn:hover::before, .dim-btn.active::before { opacity: .12; }
+  .dim-btn:hover, .dim-btn.active {
+    transform: translateY(-5px);
+    border-color: var(--dim-color);
+    box-shadow: 0 12px 48px rgba(0,0,0,.4), 0 0 24px var(--dim-glow);
+  }
+  .dim-btn > * { position: relative; z-index: 1; }
+  .dim-btn .icon {
+    width: 52px; height: 52px; border-radius: 14px; margin: 0 auto 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; background: var(--dim-icon-bg);
+    transition: transform .3s;
+  }
+  .dim-btn:hover .icon { transform: scale(1.12) rotate(4deg); }
+  .dim-btn .name { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+  .dim-btn .desc { font-size: 11px; color: var(--text-dim); line-height: 1.5; }
+
+  /* ===== 等级图例 ===== */
+  .legend {
+    display: flex; justify-content: center; gap: 28px; margin-bottom: 64px;
+    flex-wrap: wrap;
+  }
+  .legend-item { display: flex; align-items: center; gap: 9px; }
+  .leg-badge {
+    width: 32px; height: 32px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 14px; color: #fff;
+  }
+  .leg-badge.s { background: linear-gradient(135deg, #f59e0b, #ef4444); }
+  .leg-badge.a { background: linear-gradient(135deg, #3b82f6, #6366f1); }
+  .leg-badge.b { background: linear-gradient(135deg, #10b981, #06b6d4); }
+  .leg-badge.c { background: linear-gradient(135deg, #64748b, #475569); }
+  .leg-text { font-size: 12px; color: var(--text-sub); }
+
+  /* ===== 维度详情面板 ===== */
+  .dim-panel {
+    display: none;
+    animation: fadeUp .5s ease;
+  }
+  .dim-panel.show { display: block; }
+
+  .panel-header {
+    display: flex; align-items: center; gap: 16px;
+    padding: 22px 28px; border-radius: 16px 16px 0 0;
+    margin-bottom: 0;
+  }
+  .panel-header .p-icon {
+    width: 44px; height: 44px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; flex-shrink: 0;
+  }
+  .panel-header h2 { font-size: 22px; font-weight: 700; color: #fff; }
+  .panel-header .p-desc { font-size: 12px; color: rgba(255,255,255,.65); margin-top: 3px; }
+
+  /* 小维度卡片 */
+  .sub-dims {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+    padding: 20px 0;
+  }
+  .sub-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden;
+    transition: all .3s;
+  }
+  .sub-card:hover {
+    border-color: var(--dim-color);
+    box-shadow: 0 8px 36px rgba(0,0,0,.3);
+  }
+
+  .sub-header {
+    display: flex; align-items: center; gap: 14px;
+    padding: 20px 24px; cursor: pointer; user-select: none;
+    transition: background .2s;
+  }
+  .sub-header:hover { background: rgba(255,255,255,.03); }
+  .sub-tag {
+    padding: 3px 12px; border-radius: 6px;
+    font-size: 11px; font-weight: 700; letter-spacing: 1px;
+    flex-shrink: 0;
+  }
+  .sub-header .sub-info { flex: 1; }
+  .sub-header .sub-name { font-size: 15px; font-weight: 600; }
+  .sub-header .sub-brief { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+  .sub-header .arrow {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: rgba(255,255,255,.06);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: transform .3s, background .3s;
+  }
+  .sub-header .arrow svg { width: 14px; height: 14px; stroke: var(--text-sub); fill: none; stroke-width: 2; }
+  .sub-card.open .sub-header .arrow { transform: rotate(180deg); background: var(--dim-color-faint); }
+
+  .sub-body {
+    max-height: 0; overflow: hidden;
+    transition: max-height .45s cubic-bezier(.4,0,.2,1);
+  }
+  .sub-card.open .sub-body { max-height: 1200px; }
+
+  /* 评价标准条目 */
+  .criteria-item {
+    padding: 18px 24px;
+    border-top: 1px solid rgba(255,255,255,.04);
+  }
+  .criteria-title {
+    font-size: 13px; font-weight: 600; color: var(--text-main);
+    margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .criteria-title::before {
+    content: ''; width: 4px; height: 4px; border-radius: 50%;
+    background: var(--dim-color); flex-shrink: 0;
+  }
+
+  .grades {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+  }
+  .grade {
+    border-radius: 10px; padding: 14px 14px;
+    font-size: 12px; line-height: 1.65;
+    position: relative; overflow: hidden;
+    transition: transform .25s, box-shadow .25s;
+  }
+  .grade:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+  .grade-label {
+    font-size: 10px; font-weight: 900; letter-spacing: 1px;
+    margin-bottom: 6px; display: block;
+  }
+  .grade.s { background: rgba(245,158,11,.08); border: 1px solid rgba(245,158,11,.2); }
+  .grade.s .grade-label { color: #fbbf24; }
+  .grade.s { color: #d4a74a; }
+  .grade.a { background: rgba(59,130,246,.08); border: 1px solid rgba(59,130,246,.2); }
+  .grade.a .grade-label { color: #60a5fa; }
+  .grade.a { color: #7ba8d4; }
+  .grade.b { background: rgba(16,185,129,.08); border: 1px solid rgba(16,185,129,.2); }
+  .grade.b .grade-label { color: #34d399; }
+  .grade.b { color: #5fb89d; }
+  .grade.c { background: rgba(100,116,139,.08); border: 1px solid rgba(100,116,139,.2); }
+  .grade.c .grade-label { color: #94a3b8; }
+  .grade.c { color: #7f8da0; }
+
+  /* ===== 底部 ===== */
+  .footer {
+    text-align: center; padding: 48px 24px;
+    border-top: 1px solid var(--border);
+  }
+  .footer p { font-size: 12px; color: var(--text-dim); }
+
+  /* ===== 动画 ===== */
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
+  @keyframes bounce { 0%,20%,50%,80%,100% { transform: translateY(0); } 40% { transform: translateY(-8px); } 60% { transform: translateY(-4px); } }
+
+  /* ===== 响应式 ===== */
+  @media (max-width: 1024px) {
+    .dims { grid-template-columns: repeat(3, 1fr); }
+    .sub-dims { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 768px) {
+    .dims { grid-template-columns: repeat(2, 1fr); }
+    .grades { grid-template-columns: 1fr 1fr; }
+    .hero h1 { font-size: 28px; }
+  }
+  @media (max-width: 480px) {
+    .dims { grid-template-columns: 1fr; }
+    .grades { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<div class="page">
+
+<!-- ========== HERO ========== -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="badge"><span class="dot"></span> RESEARCH REPORT</div>
+  <h1>新手体验五维评价体系</h1>
+  <p class="sub">SLG+X 前期体验设计 · 新手流程的五维评价体系及通用设计方法<br>聚焦前60分钟关键窗口期，系统化评价新手体验质量</p>
+  <div class="meta">
+    <div class="meta-item"><span class="meta-label">Date</span><span class="meta-val">2026年4月17日</span></div>
+    <div class="meta-item"><span class="meta-label">Authors</span><span class="meta-val">侯余瑶 · 张严涛</span></div>
+  </div>
+  <div class="scroll-hint" onclick="document.querySelector('.main').scrollIntoView({behavior:'smooth'})">
+    <svg viewBox="0 0 24 24"><path d="M7 13l5 5 5-5M7 6l5 5 5-5"/></svg>
+  </div>
+</section>
+
+<!-- ========== MAIN ========== -->
+<div class="main">
+
+  <div class="sec-head">
+    <div class="sec-tag">Five Dimensions</div>
+    <div class="sec-title">点击维度卡片查看详细评价标准</div>
+  </div>
+
+  <!-- 五维卡片 -->
+  <div class="dims">
+    <div class="dim-btn active" data-dim="goal"
+         style="--dim-color:#f59e0b;--dim-glow:rgba(245,158,11,.15);--dim-icon-bg:rgba(245,158,11,.10);"
+         onclick="showDim('goal')">
+      <div class="icon">🎯</div>
+      <div class="name">目标感</div>
+      <div class="desc">短期目标清晰<br>长期目标认同</div>
+    </div>
+    <div class="dim-btn" data-dim="guide"
+         style="--dim-color:#3b82f6;--dim-glow:rgba(59,130,246,.15);--dim-icon-bg:rgba(59,130,246,.10);"
+         onclick="showDim('guide')">
+      <div class="icon">🧭</div>
+      <div class="name">引导设计</div>
+      <div class="desc">消除理解障碍<br>适当留白吸引</div>
+    </div>
+    <div class="dim-btn" data-dim="narrative"
+         style="--dim-color:#8b5cf6;--dim-glow:rgba(139,92,246,.15);--dim-icon-bg:rgba(139,92,246,.10);"
+         onclick="showDim('narrative')">
+      <div class="icon">📖</div>
+      <div class="name">氛围叙事</div>
+      <div class="desc">合理性与共鸣<br>情绪节奏调动</div>
+    </div>
+    <div class="dim-btn" data-dim="scene"
+         style="--dim-color:#10b981;--dim-glow:rgba(16,185,129,.15);--dim-icon-bg:rgba(16,185,129,.10);"
+         onclick="showDim('scene')">
+      <div class="icon">🏗️</div>
+      <div class="name">场景设计</div>
+      <div class="desc">操作动线便利<br>视觉质量美观</div>
+    </div>
+    <div class="dim-btn" data-dim="flow"
+         style="--dim-color:#ec4899;--dim-glow:rgba(236,72,153,.15);--dim-icon-bg:rgba(236,72,153,.10);"
+         onclick="showDim('flow')">
+      <div class="icon">🌊</div>
+      <div class="name">心流设计</div>
+      <div class="desc">反馈循环<br>能力与挑战匹配</div>
+    </div>
+  </div>
+
+  <!-- 等级图例 -->
+  <div class="legend">
+    <div class="legend-item"><div class="leg-badge s">S</div><span class="leg-text">卓越 · 标杆级</span></div>
+    <div class="legend-item"><div class="leg-badge a">A</div><span class="leg-text">优秀 · 表现良好</span></div>
+    <div class="legend-item"><div class="leg-badge b">B</div><span class="leg-text">合格 · 有待提升</span></div>
+    <div class="legend-item"><div class="leg-badge c">C</div><span class="leg-text">不足 · 需改进</span></div>
+  </div>
+
+  <!-- ==================== 目标感 ==================== -->
+  <div class="dim-panel show" id="panel-goal"
+       style="--dim-color:#f59e0b;--dim-color-faint:rgba(245,158,11,.15);">
+    <div class="panel-header" style="background: linear-gradient(135deg, rgba(245,158,11,.18), rgba(239,68,68,.08));">
+      <div class="p-icon" style="background:rgba(245,158,11,.18);">🎯</div>
+      <div>
+        <h2>目标感设计</h2>
+        <div class="p-desc">给玩家带来持续游玩的动力来源 —— 短期目标清晰明确，长期目标引发认同</div>
+      </div>
+    </div>
+    <div class="sub-dims">
+      <!-- 短期目标 -->
+      <div class="sub-card">
+        <div class="sub-header" onclick="toggleSub(this)">
+          <div class="sub-tag" style="background:rgba(245,158,11,.12);color:#fbbf24;">短期</div>
+          <div class="sub-info">
+            <div class="sub-name">短期目标清晰</div>
+            <div class="sub-brief">任务列表出现时机 · 目标清晰度 · 完成反馈即时性</div>
+          </div>
+          <div class="arrow"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div>
+        </div>
+        <div class="sub-body">
+          <div class="criteria-item">
+            <div class="criteria-title">首次目标出现时机与目标清晰度</div>
+            <div class="grades">
+              <div class="grade s"><span class="grade-label">S 级</span>60秒内出现，具体且可立即操作</div>
+              <div class="grade a"><span class="grade-label">A 级</span>90秒内出现，指示较清晰，理解需要思考</div>
+              <div class="grade b"><span class="grade-label">B 级</span>120秒内出现，描述模糊，需要探索才能理解</div>
+              <div class="grade c"><span class="grade-label">C 级</span>超过120秒出现，描述不清，玩家困惑</div>
+            </div>
+          </div>
+          <div class="criteria-item">
+            <div class="criteria-title">目标完成反馈的即时性</div>
+            <div class="grades">
+              <div class="grade s"><span class="grade-label">S 级</span>完成后立即（<3秒）给予明确反馈，包含视觉、音效的强正反馈冲击</div>
+              <div class="grade a"><span class="grade-label">A 级</span>3-5秒给予反馈，较强的正反馈</div>
+              <div class="grade b"><span class="grade-label">B 级</span>5-10秒给予反馈，反馈单一</div>
+              <div class="grade c"><span class="grade-label">C 级</span>超过10秒才有反馈，或无明确反馈</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- 长期目标 -->
+      <div class="sub-card">
+        <div class="sub-header" onclick="toggleSub(this)">
+          <div class="sub-tag" style="background:rgba(239,68,68,.12);color:#f87171;">长期</div>
+          <div class="sub-info">
+            <div class="sub-name">长期目标认同</div>
+            <div class="sub-brief">代入感营造 · 短期与长期目标的关联度</div>
+          </div>
+          <div class="arrow"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div>
+        </div>
+        <div class="sub-body">
+          <div class="criteria-item">
+            <div class="criteria-title">长期目标的代入感营造</div>
+            <div class="grades">
+              <div class="grade s"><span class="grade-label">S 级</span>玩家认同游戏世界观，认可角色行为，产生共鸣</div>
+              <div class="grade a"><span class="grade-label">A 级</span>有一定铺垫，能基本理解长期目标的意义</div>
+              <div class="grade b"><span class="grade-label">B 级</span>长期目标存在但缺乏情感铺垫，玩家理解但不认同</div>
+              <div class="grade c"><span class="grade-label">C 级</span>长期目标模糊或与玩家无情感连接</div>
+            </div>
+          </div>
+          <div class="criteria-item">
+            <div class="criteria-title">短期目标与长期目标的关联度</div>
+            <div class="grades">
+              <div class="grade s"><span class="grade-label">S 级</span>每个短期目标都明确指向长期目标，玩家能清晰感知进度和意义</div>
+              <div class="grade a"><span class="grade-label">A 级</span>大部分相关，关联逻辑较清晰</div>
+              <div class="grade b"><span class="grade-label">B 级</span>关联弱，玩家偶尔感到迷失</div>
+              <div class="grade c"><span class="grade-label">C 级</span>短期目标与长期目标脱节，不理解为什么要做任务</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 引导设计 ==================== -->
+  <div class="dim-panel" id="panel-guide"
+       style="--dim-color:#3b82f6;--dim-color-faint:rgba(59,130,246,.15);">
+    <div class="panel-header" style="background: linear-gradient(135deg, rgba(59,130,246,.18), rgba(99,102,241,.08));">
+      <div class="p-icon" style="background:rgba(59,130,246,.18);">🧭</div>
+      <div>
+        <h2>引导设计</h2>
+        <div class="p-desc">让玩家轻松而快乐地完成目标 —— "导"消除障碍 + "引"吸引探索</div>
+      </div>
+    </div>
+    <div class="sub-dims">
+      <!-- 导 -->
+      <div class="sub-card">
+        <div class="sub-header" onclick="toggleSub(this)">
+          <div class="sub-tag" style="background:rgba(59,130,246,.12);color:#60a5fa;">导</div>
+          <div class="sub-info">
+            <div class="sub-name">消除玩家理解障碍</div>
+            <div class="sub-brief">引导强制度与清晰度 · 渐进式解锁节奏</div>
+          </div>
+          <div class="arrow"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div>
+        </div>
+        <div class="sub-body">
+          <div class="criteria-item">
+            <div class="criteria-title">新手引导的强制度与清晰度</div>
+            <div class="grades">
+              <div class="grade s"><span class="grade-label">S 级</span>关键操作有明确强制引导+高亮提示+文字说明，玩家不会误操作</div>
+              <div class="grade a"><span class="grade-label">A 级</span>关键操作有较明显的引导提示，偶尔可能误操作但能快速纠正</div>
+              <div class="grade b"><span class="grade-label">B 级</span>引导提示不够明确，玩家容易误操作或卡住</div>
+              <div class="grade c"><span class="grade-label">C 级</span>缺少关键引导，玩家频繁卡住或不知如何操作</div>
+            </div>
+          </div>
+          <div class="criteria-item">
+            <div class="criteria-title">系统功能的渐进式解锁节奏</div>
+            <div class="grades">
+              <div class="grade s"><span class="grade-label">S 级</span>功能按需解锁，每次只引入1-2个新系统，间隔过渡合理，玩家不会信息过载</div>
+              <div class="grade a"><span class="grade-label">A 级</span>功能解锁节奏较合理，偶尔出现2-3个功能同时解锁</div>
+              <div class="grade b"><span class="grade-label">B 级</span>功能解锁过快或过慢，玩家感到信息过载或进度拖沓</div>
+              <div class="grade c"><span class="grade-label">C 级</span>功能解锁混乱，玩家被大量新系统淹没或长时间无新内容</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- 引 -->
+      <div class="sub-card">
+        <div class="sub-header" onclick="toggleSub(this)">
+          <div class="sub-tag" style="background:rgba(99,102,241,.12);color:#818cf8;">引</div>
+          <div class="sub-info">
+            <div class="sub-name">适当留白，吸引玩家</div>
+            <div class="sub-brief">探索空间设计 · 悬念与好奇心激发</div>
+          </div>
+          <div class="arrow"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div>
+        </div>
+        <div class="sub-body">
+          <div class="criteria-item">
+            <div class="criteria-title">探索空间的设计</div>
+            <div class="grades">
+              <div class="grade s"><span class="grade-label">S 级</span>在安全范围内提供探索选项，玩家可自主尝试非关键功能，增强掌控感</div>
+              <div class="grade a"><span class="grade-label">A 级</span>有一定探索空间，但选项较少</div>
+              <div class="grade b"><span class="grade-label">B 级</span>探索空间很小，玩家基本只能按流程操作</div>
+              <div class="grade c"><span class="grade-label">C 级</span>完全线性无探索空间，或探索后容易迷失</div>
+            </div>
+          </div>
+          <div class="criteria-item">
+            <div class="criteria-title">悬念与好奇心的激发</div>
+            <div class="grades">
+              <div class="grade s"><span class="grade-label">S 级</span>通过视觉暗示、未解锁功能预览、剧情悬念等多种方式激发好奇心</div>
+              <div class="grade a"><span class="grade-label">A 级</span>有2-3处悬念设计，能引起玩家好奇</div>
+              <div class="grade b"><span class="grade-label">B 级</span>悬念设计单一或不明显</div>
+              <div class="grade c"><span class="grade-label">C 级</span>无悬念设计，玩家缺乏探索动力</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 氛围叙事 ==================== -->
+  <div class="dim-panel" id="panel-narrative"
+       style="--dim-color:#8b5cf6;--dim-color-faint:rgba(139,92,246,.15);">
+    <div class="panel-header" style="background: linear-gradient(135deg, rgba(139,92,246,.18), rgba(168,85,247,.08));">
+      <div class="p-icon" style="background:rgba(139,92,246,.18);">📖</div>
+      <div>
+        <h2>氛围叙事</h2>
+        <div class="p-desc">故事一定要能和玩家产生共鸣 —— 不出戏是底线，惊喜新鲜感是加分项</div>
+      </div>
+    </div>
+    <div class="sub-dims">
+      <!-- 不出戏 -->
+      <div class="sub-card">
+        <div class="sub-header" onclick="toggleSub(this)">
+          <div class="sub-tag" style="background:rgba(139,92,246,.12);color:#a78bfa;">底线</div>
+          <div class="sub-info">
+            <div class="sub-name">不出戏 · 合理性共鸣</div>
+            <div class="sub-brief">世界观与玩法融合 · 角色与对话真实性</div>
+          </div>
+          <div class="arrow"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div>
+        </div>
+        <div class="sub-body">
+          <div class="criteria-item">
+            <div class="criteria-title">世界观与玩法的融合度</div>
+            <div class="grades">
+              <div class="grade s"><span class="grade-label">S 级</span>所有玩法都有合理的世界观解释，操作逻辑符合游戏设定，无违和感</div>
+              <div class="grade a"><span class="grade-label">A 级</span>大部分玩法与世界观契合，偶有小违和</div>
+              <div class="grade b"><span class="grade-label">B 级</span>部分玩法与世界观脱节，玩家感到不合理</div>
+              <div class="grade c"><span class="grade-label">C 级</span>玩法与世界观严重脱节，频繁出戏</div>
+            </div>
+          </div>
+          <div class="criteria-item">
+            <div class="criteria-title">角色行为与对话的真实性</div>
+            <div class="grades">
+              <div class="grade s"><span class="grade-label">S 级</span>角色性格鲜明，对话自然，行为动机合理，玩家产生情感共鸣</div>
+              <div class="grade a"><span class="grade-label">A 级</span>角色塑造较完整，对话基本自然</div>
+              <div class="grade b"><span class="grade-label">B 级</span>角色较扁平，对话有工具人感</div>
+              <div class="grade c"><span class="grade-label">C 级</span>角色无个性，对话生硬，玩家无法共鸣</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- 加分项 -->
+      <div class="sub-card">
+        <div class="sub-header" onclick="toggleSub(this)">
+          <div class="sub-tag" style="background:rgba(168,85,247,.12);color:#c084fc;">加分</div>
+          <div class="sub-info">
+            <div class="sub-name">加分项 · 情绪调动</div>
+            <div class="sub-brief">情绪曲线设计 · 音效画面的情绪渲染</div>
+          </div>
+          <div class="arrow"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div>
+        </div>
+        <div class="sub-body">
+          <div class="criteria-item">
+            <div class="criteria-title">情绪曲线的设计</div>
+            <div class="grades">
+              <div class="grade s"><span class="grade-label">S 级</span>60分钟内有2-3个情绪高峰（15-25分钟出现主高峰），节奏张弛有度</div>
+              <div class="grade a"><span class="grade-label">A 级</span>有1-2个情绪高峰，节奏尚可</div>
+              <div class="grade b"><span class="grade-label">B 级</span>情绪较平淡，缺少明显高峰</div>
+              <div class="grade c"><span class="grade-label">C 级</span>情绪单调或混乱，玩家感到疲劳或无聊</div>
+            </div>
+          </div>
+          <div class="criteria-item">
+            <div class="criteria-title">音效与画面的情绪渲染</div>
+            <div class="grades">
+              <div class="grade s"><span class="grade-label">S 级</span>音效、画面、特效配合剧情营造强烈氛围，关键时刻有震撼表现</div>
+              <div class="grade a"><span class="grade-label">A 级</span>音画配合较好，有一定氛围感</div>
+              <div class="grade b"><span class="grade-label">B 级</span>音画表现平淡，氛围感弱</div>
+              <div class="grade c"><span class="grade-label">C 级</span>音画与剧情脱节，或质量低劣影响体验</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 场景设计 ==================== -->
+  <div class="dim-panel" id="panel-scene"
+       style="--dim-color:#10b981;--dim-color-faint:rgba(16,185,129,.15);">
+    <div class="panel-header" style="background: linear-gradient(135deg, rgba(16,185,129,.18), rgba(6,182,212,.08));">
+      <div class="p-icon" style="background:rgba(16,185,129,.18);">🏗️</div>
+      <div>
+        <h2>场景设计</h2>
+        <div class="p-desc">好看且实用的画面和精心的布局 —— 视觉即功能，可以不惊艳但要符合预期</div>
+      </div>
+    </div>
+    <div class="sub-dims">
+      <!-- 实用 -->
+      <div class="sub-card">
+        <div class="sub-header" onclick="toggleSub(this)">
+          <div class="sub-tag" style="background:rgba(16,185,129,.12);color:#34d399;">实用</div>
+          <div class="sub-info">
+            <div class="sub-name">操作便利</div>
+            <div class="sub-brief">UI布局合理性 · 场景动线合理性</div>
+          </div>
+          <div class="arrow"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div>
+        </div>
+        <div class="sub-body">
+          <div class="criteria-item">
+            <div class="criteria-title">UI布局的合理性与易用性</div>
+            <div class="grades">
+              <div class="grade s"><span class="grade-label">S 级</span>核心按钮位置符合操作习惯，信息层级清晰，无需学习即可上手</div>
+              <div class="grade a"><span class="grade-label">A 级</span>UI布局较合理，偶有不便但可接受</div>
+              <div class="grade b"><span class="grade-label">B 级</span>UI布局存在明显不便，需要适应</div>
+              <div class="grade c"><span class="grade-label">C 级</span>UI布局混乱，严重影响操作效率</div>
+            </div>
+          </div>
+          <div class="criteria-item">
+            <div class="criteria-title">场景设计和布局是否符合玩家的动线</div>
+            <div class="grades">
+              <div class="grade s"><span class="grade-label">S 级</span>场景布局完全遵循玩家操作动线，功能区域按操作频率与逻辑关系合理分布，玩家无需折返即可自然完成核心流程</div>
+              <div class="grade a"><span class="grade-label">A 级</span>场景布局基本符合玩家动线，偶有小幅折返但不影响整体流畅感，核心操作路径清晰</div>
+              <div class="grade b"><span class="grade-label">B 级</span>场景布局与玩家动线存在偏差，部分功能区域位置不合理导致频繁折返，操作路径需要刻意记忆</div>
+              <div class="grade c"><span class="grade-label">C 级</span>场景布局与玩家动线严重脱节，功能区域散乱分布，玩家需反复来回操作，行进路径混乱且低效</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- 美观 -->
+      <div class="sub-card">
+        <div class="sub-header" onclick="toggleSub(this)">
+          <div class="sub-tag" style="background:rgba(6,182,212,.12);color:#22d3ee;">美观</div>
+          <div class="sub-info">
+            <div class="sub-name">视觉质量</div>
+            <div class="sub-brief">美术风格统一性 · 视觉引导效率</div>
+          </div>
+          <div class="arrow"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div>
+        </div>
+        <div class="sub-body">
+          <div class="criteria-item">
+            <div class="criteria-title">美术风格的统一性与精致度</div>
+            <div class="grades">
+              <div class="grade s"><span class="grade-label">S 级</span>美术风格统一，画面精致，细节丰富，符合目标用户审美</div>
+              <div class="grade a"><span class="grade-label">A 级</span>美术风格统一，画面质量良好</div>
+              <div class="grade b"><span class="grade-label">B 级</span>美术风格基本统一，画面质量一般</div>
+              <div class="grade c"><span class="grade-label">C 级</span>美术风格不统一或画面粗糙</div>
+            </div>
+          </div>
+          <div class="criteria-item">
+            <div class="criteria-title">视觉引导与信息传达效率</div>
+            <div class="grades">
+              <div class="grade s"><span class="grade-label">S 级</span>通过颜色、大小、动效等视觉手段清晰传达信息优先级，玩家一眼看懂</div>
+              <div class="grade a"><span class="grade-label">A 级</span>视觉引导较清晰，信息传达效率尚可</div>
+              <div class="grade b"><span class="grade-label">B 级</span>视觉引导不够明确，玩家需要寻找信息</div>
+              <div class="grade c"><span class="grade-label">C 级</span>视觉混乱，信息传达效率低</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 心流 ==================== -->
+  <div class="dim-panel" id="panel-flow"
+       style="--dim-color:#ec4899;--dim-color-faint:rgba(236,72,153,.15);">
+    <div class="panel-header" style="background: linear-gradient(135deg, rgba(236,72,153,.18), rgba(244,114,182,.08));">
+      <div class="p-icon" style="background:rgba(236,72,153,.18);">🌊</div>
+      <div>
+        <h2>心流规划设计</h2>
+        <div class="p-desc">玩家的心流决定了体验的意义 —— 精确到秒级别的心流规划，连续不中断</div>
+      </div>
+    </div>
+    <div class="sub-dims">
+      <!-- 付出与回报 -->
+      <div class="sub-card">
+        <div class="sub-header" onclick="toggleSub(this)">
+          <div class="sub-tag" style="background:rgba(236,72,153,.12);color:#f472b6;">循环</div>
+          <div class="sub-info">
+            <div class="sub-name">付出与回报 · 反馈循环</div>
+            <div class="sub-brief">奖励即时性与丰富度 · 数值成长可感知性</div>
+          </div>
+          <div class="arrow"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div>
+        </div>
+        <div class="sub-body">
+          <div class="criteria-item">
+            <div class="criteria-title">奖励的即时性与丰富度</div>
+            <div class="grades">
+              <div class="grade s"><span class="grade-label">S 级</span>每个行为都有即时奖励，奖励形式多样（资源/道具/视觉/成就），玩家持续获得正反馈</div>
+              <div class="grade a"><span class="grade-label">A 级</span>奖励较及时，形式有2-3种</div>
+              <div class="grade b"><span class="grade-label">B 级</span>奖励延迟或形式单一</div>
+              <div class="grade c"><span class="grade-label">C 级</span>奖励缺失或严重延迟，玩家缺乏成就感</div>
+            </div>
+          </div>
+          <div class="criteria-item">
+            <div class="criteria-title">数值成长的可感知性</div>
+            <div class="grades">
+              <div class="grade s"><span class="grade-label">S 级</span>每次升级/强化都有明显的数值变化和战斗力提升，玩家能直观感受到变强</div>
+              <div class="grade a"><span class="grade-label">A 级</span>数值成长可感知，但不够明显</div>
+              <div class="grade b"><span class="grade-label">B 级</span>数值成长较弱，玩家感知不强</div>
+              <div class="grade c"><span class="grade-label">C 级</span>数值成长不可感知，玩家感觉在原地踏步</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- 能力与挑战 -->
+      <div class="sub-card">
+        <div class="sub-header" onclick="toggleSub(this)">
+          <div class="sub-tag" style="background:rgba(244,114,182,.12);color:#fb7185;">匹配</div>
+          <div class="sub-info">
+            <div class="sub-name">能力与挑战 · 难度匹配</div>
+            <div class="sub-brief">战斗/挑战难度曲线 · 失败后的引导与补偿</div>
+          </div>
+          <div class="arrow"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div>
+        </div>
+        <div class="sub-body">
+          <div class="criteria-item">
+            <div class="criteria-title">战斗/挑战难度曲线</div>
+            <div class="grades">
+              <div class="grade s"><span class="grade-label">S 级</span>难度循序渐进，与玩家当前能力相匹配，保持挑战感但不能挫败</div>
+              <div class="grade a"><span class="grade-label">A 级</span>难度曲线较合理，偶有波动</div>
+              <div class="grade b"><span class="grade-label">B 级</span>难度曲线不平滑，时而过难时而过易</div>
+              <div class="grade c"><span class="grade-label">C 级</span>难度过高导致挫败或过低导致无聊</div>
+            </div>
+          </div>
+          <div class="criteria-item">
+            <div class="criteria-title">失败后的引导与补偿</div>
+            <div class="grades">
+              <div class="grade s"><span class="grade-label">S 级</span>失败后提供明确原因分析和改进建议，给予补偿资源，鼓励再次尝试</div>
+              <div class="grade a"><span class="grade-label">A 级</span>失败后有一定引导，有少量补偿</div>
+              <div class="grade b"><span class="grade-label">B 级</span>失败后引导不足，玩家不知如何改进</div>
+              <div class="grade c"><span class="grade-label">C 级</span>失败后无引导无补偿，玩家产生挫败感</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- 底部 -->
+<div class="footer">
+  <p>SLG+X 前期体验设计 · 新手流程的五维评价体系及通用设计方法 · CONFIDENTIAL</p>
+</div>
+
+</div><!-- /.page -->
+
+<script>
+/* ===== 粒子背景 ===== */
+const C = document.getElementById('bg-canvas');
+const ctx = C.getContext('2d');
+let W, H;
+function resize() { W = C.width = innerWidth; H = C.height = innerHeight; }
+resize(); addEventListener('resize', resize);
+
+const pts = Array.from({length: 60}, () => ({
+  x: Math.random() * innerWidth,
+  y: Math.random() * innerHeight,
+  vx: (Math.random() - .5) * .25,
+  vy: (Math.random() - .5) * .25,
+  r: Math.random() * 1.8 + .4,
+  o: Math.random() * .4 + .08,
+  c: ['59,130,246','139,92,246','236,72,153','245,158,11','16,185,129'][Math.floor(Math.random()*5)]
+}));
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  for (const p of pts) {
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 0 || p.x > W) p.vx *= -1;
+    if (p.y < 0 || p.y > H) p.vy *= -1;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(${p.c},${p.o})`;
+    ctx.fill();
+  }
+  for (let i = 0; i < pts.length; i++) {
+    for (let j = i + 1; j < pts.length; j++) {
+      const dx = pts[i].x - pts[j].x, dy = pts[i].y - pts[j].y;
+      const d = Math.sqrt(dx * dx + dy * dy);
+      if (d < 140) {
+        ctx.beginPath();
+        ctx.moveTo(pts[i].x, pts[i].y);
+        ctx.lineTo(pts[j].x, pts[j].y);
+        ctx.strokeStyle = `rgba(59,130,246,${.04 * (1 - d / 140)})`;
+        ctx.lineWidth = .5;
+        ctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(draw);
+}
+draw();
+
+/* ===== 维度切换 ===== */
+function showDim(id) {
+  document.querySelectorAll('.dim-btn').forEach(b => b.classList.toggle('active', b.dataset.dim === id));
+  document.querySelectorAll('.dim-panel').forEach(p => p.classList.toggle('show', p.id === 'panel-' + id));
+  // 收起所有子卡片
+  document.querySelectorAll('.sub-card').forEach(c => c.classList.remove('open'));
+  // 滚动到面板
+  const panel = document.getElementById('panel-' + id);
+  if (panel) {
+    setTimeout(() => panel.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+  }
+}
+
+/* ===== 小维度展开/收起 ===== */
+function toggleSub(header) {
+  const card = header.closest('.sub-card');
+  const wasOpen = card.classList.contains('open');
+  // 同面板内的其他卡片不关闭，允许同时打开
+  card.classList.toggle('open');
+}
+</script>
+
+</body>
+</html>
